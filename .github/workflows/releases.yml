@@ -4,7 +4,7 @@
 #
 # Setup: repo Settings -> Secrets and variables -> Actions
 #   secret   CRON_SECRET  same value as CRON_SECRET in Vercel's environment
-#   variable SITE_URL     optional, defaults to https://radio-in-chi.vercel.app
+#   variable SITE_URL     optional, defaults to https://radioin.vercel.app
 name: New releases
 
 on:
@@ -20,7 +20,7 @@ jobs:
       - name: Run release job
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://radio-in-chi.vercel.app' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://radioin.vercel.app' }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
             echo "::error::Add the CRON_SECRET repository secret first"; exit 1

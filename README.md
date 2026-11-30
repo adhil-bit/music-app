@@ -3,7 +3,7 @@
 Live Indian radio in the browser — **728 stations**, browsable by **language**, by
 **category**, and by **FM/AM dial frequency**.
 
-Live: <https://radio-in-chi.vercel.app>
+Live: <https://radioin.vercel.app>
 Telegram: **[@Rad_io_Bot](https://t.me/Rad_io_Bot)** — see [bot/README.md](bot/README.md)
 
 ## How stations are organised
