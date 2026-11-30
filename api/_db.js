@@ -9,9 +9,9 @@ const client = () => (_sql ??= neon(process.env.DATABASE_URL));
 export const sql = (strings, ...vals) => client()(strings, ...vals);
 sql.unsafe = (...a) => client().unsafe(...a);
 
-export function json(res, status, body) {
+export function json(res, status, body, cache = 'no-store') {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', cache);
   res.status(status).end(JSON.stringify(body));
 }
 

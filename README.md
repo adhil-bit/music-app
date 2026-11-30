@@ -64,6 +64,47 @@ npx vercel deploy --prod
 
 Static; `vercel.json` sets caching and security headers, no build command.
 
+## New music (streaming)
+
+Above the dial, **New releases** and **Top in India** show songs from the
+catalogue in Neon. The language rail filters new releases too. Tapping a song
+plays the label's own YouTube upload in a docked player. If there is no upload,
+it plays the 30-second iTunes preview. A playing station pauses, and you return
+to it at the end of the list or with *Back to …*.
+
+How songs get in (`api/_catalog.js`):
+
+1. **Label feeds**: the public RSS feeds of 22 label channels (T-Series, Saregama,
+   Think Music, Aditya Music, Muzik247, Speed Records…), mapped to a language.
+   These need no API key and have no quota.
+2. **Filter**: Shorts, jukeboxes, dialogues, teasers, live streams, remixes and 8K
+   re-uploads are skipped. Song, film and singer names come from the title and
+   the description's credits.
+3. **Confirm on iTunes** (`country=IN`): this gives clean names, cover art, a
+   preview, and the real release date. Labels re-upload old hits daily, so
+   *iTunes'* date decides what counts as new. Uploads that don't match are
+   retried for 2 weeks.
+4. **Apple Music top 100, India**: loaded in a single lookup call per run.
+
+| Endpoint | |
+| --- | --- |
+| `GET /api/browse?section=new[&lang=Tamil]` | songs released in the last 45 days |
+| `GET /api/browse?section=top` | Apple Music chart, India |
+| `GET /api/browse?song=<id>` | one song with all its sources |
+| `GET /api/cron/releases` | the job; needs `Authorization: Bearer $CRON_SECRET` |
+
+The job runs daily from Vercel Cron and every 2 hours from GitHub Actions
+(`.github/workflows/releases.yml`). Each run stops at about 45 seconds because
+iTunes allows about 20 searches a minute.
+
+```bash
+npm run db:migrate   # apply db/migrations/*.sql (once each)
+npm run ingest       # run the job locally, no time limit (first fill)
+npm run dev:api      # local server with the /api functions + .env.local
+```
+
+Environment: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (migrations), `CRON_SECRET`.
+
 ## Telegram bot
 
 `bot/bot.py` serves the same catalogue inside Telegram — language list, category

@@ -84,6 +84,17 @@
            data-full-width-responsive="true"></ins>
     </aside>
 
+    <!-- New music: filled from /api/browse; stays hidden when the API is unreachable -->
+    <section class="shelf" id="shelf" hidden aria-label="New music">
+      <div class="shelf-head">
+        <div class="seg" id="shelfTabs" role="tablist" aria-label="Music">
+          <button class="chip" role="tab" data-tab="new" aria-selected="true" data-i18n="shelf_new">New releases</button>
+          <button class="chip" role="tab" data-tab="top" aria-selected="false" data-i18n="shelf_top">Top in India</button>
+        </div>
+        <p id="shelfSub"></p>
+      </div>
+      <div class="shelf-row" id="shelfRow"></div>
+    </section>
     <section class="dialbox" id="dialBox">
       <div class="dial-head">
         <div>
@@ -194,6 +205,20 @@
   </div>
 </div>
 
+<!-- Song player. YouTube's terms need the video visible (200×200 minimum), so it is a docked card, not hidden audio. -->
+<section class="songdock" id="songDock" hidden aria-label="Song player">
+  <div class="dock-media" id="dockMedia"><div id="ytPlayer"></div><img id="dockCover" alt="" hidden></div>
+  <div class="dock-info">
+    <b id="dockTitle"></b>
+    <span id="dockSub"></span>
+    <div class="dock-acts">
+      <button class="dock-btn" id="dockNext" data-i18n="song_next">Next song</button>
+      <button class="dock-btn" id="dockBack" hidden></button>
+      <a class="dock-link" id="dockOpen" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+  <button class="chatclose" id="dockClose" aria-label="Close song player">&times;</button>
+</section>
 <!-- Playlists: username-only identity, stored in Neon Postgres -->
 <section class="plpanel" id="plPanel" hidden aria-label="Playlists">
   <header class="plhead">

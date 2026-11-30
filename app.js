@@ -557,6 +557,7 @@ function render() {
     if (slice.length < list.length) addMore(list.length - slice.length);
   }
   wireCards();
+  renderShelf();
 }
 function addMore(remaining) {
   const b = document.createElement('button');
@@ -1391,6 +1392,183 @@ REC.btn.onclick = () => (REC.on ? recStop() : recStart());
 addEventListener('beforeunload', e => {
   if (REC.on) { e.preventDefault(); e.returnValue = ''; }
 });
+
+/* ---------- New music shelf ----------
+   Songs come from /api/browse (filled daily from label uploads + iTunes).
+   The language rail filters new releases too; the chart is all-India. */
+const shelf = { tab: 'new', data: { new: null, top: null }, busy: {}, key: '' };
+const shelfEl = { box: $('shelf'), row: $('shelfRow'), sub: $('shelfSub'), tabs: $('shelfTabs') };
+
+async function loadShelf(tab) {
+  if (shelf.data[tab] || shelf.busy[tab]) return;
+  shelf.busy[tab] = true;
+  try {
+    const r = await fetch('/api/browse?section=' + tab);
+    shelf.data[tab] = r.ok ? ((await r.json()).songs || []) : [];
+  } catch { shelf.data[tab] = []; }
+  shelf.busy[tab] = false;
+  shelf.key = '';
+  renderShelf();
+}
+
+function shelfList() {
+  const all = shelf.data[shelf.tab] || [];
+  return shelf.tab === 'new' && state.lang !== 'All' ? all.filter(s => s.language === state.lang) : all;
+}
+
+function ago(date) {
+  const d = Math.round((Date.now() - new Date(date + 'T00:00:00')) / 864e5);
+  return d <= 0 ? t('rel_today') : t('rel_days', { n: d });
+}
+
+function songCardHTML(s, i) {
+  const badge = shelf.tab === 'top' ? `#${s.rank}` : (s.release_date ? ago(s.release_date) : '');
+  const art = s.cover_url
+    ? `<img src="${esc(s.cover_url.replace('600x600bb', '300x300bb'))}" alt="" loading="lazy" decoding="async">`
+    : `<span class="ph">${esc(initials(s.title))}</span>`;
+  return `<button class="song${song && song.id === s.id ? ' on' : ''}" data-i="${i}"
+      title="${esc(s.title)} — ${esc(s.artists || '')}">
+    <span class="cover">${art}<span class="cplay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+    <b class="sn">${esc(s.title)}</b>
+    <span class="sa">${esc(s.artists || '')}</span>
+    <span class="sb">${esc(badge)}${s.youtube_id ? '' : ` · ${esc(t('song_preview_short'))}`}</span>
+  </button>`;
+}
+
+function renderShelf() {
+  const key = shelf.tab + '|' + state.lang + '|' + UI;
+  if (shelf.data[shelf.tab] == null) { loadShelf(shelf.tab); return; }
+  if (key === shelf.key) return;              // nothing changed - keep images in place
+  shelf.key = key;
+  // No songs at all means the API is unreachable (e.g. the plain static dev server).
+  if (!shelf.data.new?.length && !shelf.data.top?.length) { shelfEl.box.hidden = true; return; }
+  shelfEl.box.hidden = false;
+  const list = shelfList();
+  const langOn = shelf.tab === 'new' && state.lang !== 'All';
+  shelfEl.sub.textContent = shelf.tab === 'top' ? t('shelf_sub_top')
+    : langOn ? t('shelf_sub_new_x', { lang: state.lang }) : t('shelf_sub_new');
+  shelfEl.row.innerHTML = list.length
+    ? list.map(songCardHTML).join('')
+    : `<p class="shelf-empty">${esc(t('shelf_none', { lang: state.lang }))}</p>`;
+  shelfEl.row.scrollLeft = 0;
+  shelfEl.row.querySelectorAll('.song').forEach(b =>
+    b.onclick = () => playSong(list, Number(b.dataset.i)));
+}
+
+shelfEl.tabs.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  shelf.tab = b.dataset.tab;
+  shelfEl.tabs.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  renderShelf();
+});
+
+/* ---------- Song player ----------
+   Full songs play in YouTube's embedded player (the label's own upload);
+   songs without one fall back to the 30-second iTunes preview.
+   Radio and songs never play at once: starting a song pauses the station and
+   remembers it, so "Back to <station>" (or the end of the queue) returns there. */
+const dock = {
+  box: $('songDock'), media: $('dockMedia'), cover: $('dockCover'), title: $('dockTitle'),
+  sub: $('dockSub'), next: $('dockNext'), back: $('dockBack'), open: $('dockOpen'), close: $('dockClose'),
+};
+const preview = new Audio();
+let song = null, queue = [], qi = -1, resumeStation = null, yt = null, ytReady = null;
+
+function loadYouTube() {
+  return ytReady ??= new Promise(resolve => {
+    window.onYouTubeIframeAPIReady = resolve;
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  });
+}
+
+async function playSong(list, i) {
+  if (!list[i]) return;
+  queue = list; qi = i; song = list[i];
+  if (cur && playing) { resumeStation = cur; audio.pause(); }
+
+  dock.box.hidden = false;
+  dock.title.textContent = song.title;
+  dock.sub.textContent = [song.artists, song.album].filter(Boolean).join(' · ');
+  dock.next.hidden = qi >= queue.length - 1;
+  dock.back.hidden = !resumeStation;
+  if (resumeStation) dock.back.textContent = t('back_radio', { name: resumeStation.name });
+  const shown = shelfList();
+  shelfEl.row.querySelectorAll('.song').forEach(b => b.classList.toggle('on', shown[+b.dataset.i]?.id === song.id));
+  document.title = `▶ ${song.title} — RadioHub`;
+  songSession();
+
+  if (song.youtube_id) {
+    preview.pause();
+    dock.cover.hidden = true;
+    dock.media.classList.remove('still');
+    dock.open.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(song.youtube_id);
+    dock.open.textContent = t('song_on_youtube');
+    await loadYouTube();
+    if (yt) yt.loadVideoById(song.youtube_id);
+    else {
+      yt = new YT.Player('ytPlayer', {
+        videoId: song.youtube_id,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+        events: { onStateChange: e => { if (e.data === YT.PlayerState.ENDED) nextSong(); } },
+      });
+    }
+  } else {
+    if (yt) yt.stopVideo();
+    dock.media.classList.add('still');
+    dock.cover.hidden = !song.cover_url;
+    dock.cover.src = song.cover_url || '';
+    dock.open.href = 'https://www.youtube.com/results?search_query=' +
+      encodeURIComponent(`${song.title} ${song.artists || ''}`);
+    dock.open.textContent = t('song_find_full');
+    if (song.preview_url) {
+      preview.src = song.preview_url;
+      preview.volume = audio.volume;
+      preview.play().catch(() => toast(t('song_tap')));
+      toast(t('song_preview'));
+    }
+  }
+}
+
+function nextSong() {
+  if (qi < queue.length - 1) return playSong(queue, qi + 1);
+  // End of the list: back to the station that was on before, if any.
+  const back = resumeStation;
+  closeSong();
+  if (back) { play(back); toast(t('back_radio', { name: back.name })); }
+}
+
+function closeSong() {
+  if (!song) return;
+  if (yt) yt.stopVideo();
+  preview.pause();
+  song = null; queue = []; qi = -1; resumeStation = null;
+  dock.box.hidden = true;
+  shelfEl.row.querySelectorAll('.song.on').forEach(b => b.classList.remove('on'));
+  if (!(cur && playing)) document.title = 'RadioHub — ' + t('tagline');
+}
+
+function songSession() {
+  if (!('mediaSession' in navigator)) return;
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: song.title, artist: song.artists || '', album: song.album || 'RadioHub',
+    artwork: song.cover_url ? [{ src: song.cover_url, sizes: '600x600' }] : [],
+  });
+  navigator.mediaSession.setActionHandler('nexttrack', () => nextSong());
+  navigator.mediaSession.setActionHandler('play', () => song?.youtube_id ? yt?.playVideo() : preview.play());
+  navigator.mediaSession.setActionHandler('pause', () => song?.youtube_id ? yt?.pauseVideo() : preview.pause());
+}
+
+preview.addEventListener('ended', nextSong);
+dock.next.onclick = nextSong;
+dock.close.onclick = closeSong;
+dock.back.onclick = () => { const back = resumeStation; closeSong(); if (back) play(back); };
+// Tuning a station while a song plays hands the speakers back to the radio.
+audio.addEventListener('play', () => { if (song) closeSong(); });
+// Fetch YouTube's player script as soon as someone reaches for a song, so the
+// tap that follows still counts as the user gesture autoplay needs.
+['pointerover', 'focusin', 'touchstart'].forEach(ev =>
+  shelfEl.box.addEventListener(ev, loadYouTube, { once: true, passive: true }));
 
 /* ---------- Boot ---------- */
 setTheme(store.get('theme', 'dark'));

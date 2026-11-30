@@ -1,0 +1,28 @@
+# Runs the new-release job every 2 hours. Vercel Cron (vercel.json) also runs it
+# once a day; on the Hobby plan that alone matches only ~10 uploads, because
+# iTunes allows ~20 searches a minute and each run stops at 60 seconds.
+#
+# Setup: repo Settings -> Secrets and variables -> Actions
+#   secret   CRON_SECRET  same value as CRON_SECRET in Vercel's environment
+#   variable SITE_URL     optional, defaults to https://radio-in-chi.vercel.app
+name: New releases
+
+on:
+  schedule:
+    - cron: '15 */2 * * *'
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run release job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://radio-in-chi.vercel.app' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Add the CRON_SECRET repository secret first"; exit 1
+          fi
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/releases"

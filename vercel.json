@@ -87,6 +87,15 @@
     "api/identify.js": {
       "maxDuration": 60,
       "includeFiles": "api/bin/**"
+    },
+    "api/cron/releases.js": {
+      "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/releases",
+      "schedule": "30 0 * * *"
+    }
+  ]
 }

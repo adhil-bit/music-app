@@ -717,3 +717,74 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 .recbar b{font-weight:600;font-variant-numeric:tabular-nums}
 .recbar .dot{width:6px;height:6px;border-radius:50%;background:var(--hot);animation:recblink 1.2s infinite}
 @media(max-width:900px){.recbar{display:none!important}}
+
+/* ---------------- New music shelf ---------------- */
+.shelf{
+  border:1px solid var(--line);border-radius:var(--r);padding:14px 0 12px;margin-bottom:22px;
+  background:radial-gradient(70% 120% at 0% 0%,rgba(169,140,224,.10),transparent 70%),var(--ink-2);
+}
+.shelf-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 18px;margin-bottom:12px}
+.shelf-head p{margin:0;font-size:12.5px;color:var(--faint)}
+.shelf-row{
+  display:flex;gap:14px;overflow-x:auto;padding:2px 18px 6px;scroll-snap-type:x proximity;
+  scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior-x:contain;
+}
+.shelf-empty{margin:6px 0;font-size:13px;color:var(--faint)}
+.song{
+  flex:none;width:148px;display:flex;flex-direction:column;gap:2px;text-align:left;
+  padding:8px;border-radius:var(--r-sm);border:1px solid transparent;scroll-snap-align:start;transition:.12s;
+}
+.song:hover,.song:focus-visible{background:var(--panel)}
+.song.on{background:var(--panel-2);border-color:rgba(169,140,224,.35)}
+.song .cover{
+  position:relative;width:132px;height:132px;border-radius:8px;overflow:hidden;margin-bottom:6px;
+  background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;
+}
+.song .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.song .cover .ph{font-family:var(--fd);font-weight:800;font-size:22px;color:var(--faint)}
+.song .cplay{
+  position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:50%;
+  background:var(--amber);display:grid;place-items:center;opacity:0;transform:translateY(4px);
+  transition:.15s;box-shadow:0 6px 16px rgba(0,0,0,.4);
+}
+.song .cplay svg{width:16px;height:16px;fill:#241703}
+.song:hover .cplay,.song:focus-visible .cplay,.song.on .cplay{opacity:1;transform:none}
+@media(hover:none){.song .cplay{opacity:1;transform:none}}
+.song .sn{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song.on .sn{color:var(--violet)}
+.song .sa{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .sb{font-family:var(--fm);font-size:10px;color:var(--faint);letter-spacing:.3px;margin-top:1px}
+@media(max-width:520px){
+  .song{width:124px;padding:6px} .song .cover{width:112px;height:112px}
+  .shelf-head{padding:0 14px} .shelf-row{padding:2px 14px 6px;gap:10px}
+}
+
+/* ---------------- Song player dock ---------------- */
+.songdock{
+  position:fixed;z-index:95;left:20px;
+  bottom:calc(var(--player-h) + 18px + env(safe-area-inset-bottom,0px));
+  width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;
+  background:var(--ink-2);border:1px solid var(--line-2);border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);animation:chatin .22s cubic-bezier(.2,.8,.2,1);
+}
+.songdock[hidden]{display:none}
+/* YouTube's embed must stay visible and at least 200×200 */
+.dock-media{position:relative;height:214px;background:#000}
+.dock-media iframe,.dock-media #ytPlayer{width:100%;height:100%;display:block;border:0}
+.dock-media.still iframe,.dock-media.still #ytPlayer{display:none}
+.dock-media img{width:100%;height:100%;object-fit:cover;display:block}
+.dock-media img[hidden]{display:none}
+.dock-info{display:flex;flex-direction:column;gap:2px;padding:10px 44px 12px 14px;min-width:0}
+.dock-info b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-info span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dock-btn{
+  font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--bone);transition:.13s;
+}
+.dock-btn:hover{background:var(--panel)}
+.dock-btn[hidden]{display:none}
+.dock-link{font-size:12px;color:var(--muted);margin-left:auto}
+.dock-link:hover{color:var(--bone)}
+.songdock .chatclose{position:absolute;right:8px;bottom:auto;top:222px}
+@media(max-width:620px){.songdock{left:16px}}
