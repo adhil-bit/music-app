@@ -1,0 +1,15 @@
+{
+  "name": "radio-india",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live Indian radio stations \u2014 browse by language, category and FM/AM frequency",
+  "scripts": {
+    "dev": "python3 -m http.server 8791",
+    "data": "python3 build.py && python3 freq.py && python3 validate.py",
+    "health": "python3 health_check.py"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.1.0"
+  },
+  "type": "module"
+}

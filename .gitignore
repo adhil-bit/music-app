@@ -1,0 +1,12 @@
+data/
+node_modules/
+.vercel
+*.log
+tv/
+tv
+*tv
+bot/.env
+bot/favourites.json
+__pycache__/
+.env.local
+bot/bot.lock

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>RadioHub — Player</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#0b0d12);
+  --text:var(--tg-theme-text-color,#eef1f8);
+  --hint:var(--tg-theme-hint-color,#98a1b8);
+  --card:var(--tg-theme-secondary-bg-color,#151926);
+  --accent:#ff9d3c; --green:#25c26e; --red:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom,0));text-align:center;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(28rem 18rem at 50% 8%,rgba(255,157,60,.16),transparent 65%);
+}
+.art{
+  width:132px;height:132px;border-radius:26px;object-fit:cover;background:var(--card);
+  display:grid;place-items:center;overflow:hidden;margin-bottom:18px;position:relative;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);flex:none;
+}
+.art img{width:100%;height:100%;object-fit:cover}
+.art .ph{font-size:40px;font-weight:800;background:linear-gradient(140deg,var(--accent),var(--green));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.art.spin::after{
+  content:"";position:absolute;inset:-2px;border-radius:26px;
+  border:2px solid transparent;border-top-color:var(--accent);animation:sp 1s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+h1{margin:0 0 8px;font-size:20px;font-weight:750;letter-spacing:-.3px;line-height:1.25;max-width:20ch}
+.meta{color:var(--hint);font-size:13px;margin-bottom:4px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dial{
+  display:inline-block;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:800;
+  font-variant-numeric:tabular-nums;background:rgba(255,157,60,.16);color:var(--accent);
+  border:1px solid rgba(255,157,60,.32);margin-bottom:14px;
+}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;
+  letter-spacing:.8px;color:var(--green);margin-bottom:26px;min-height:16px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;
+  animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.status.buf{color:var(--accent)} .status.err{color:var(--red)} .status.err::before{animation:none}
+.play{
+  width:86px;height:86px;border-radius:50%;border:0;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--accent),#ff7b3c);color:#1a1205;
+  box-shadow:0 12px 32px rgba(255,157,60,.4);transition:transform .12s;cursor:pointer;
+}
+.play:active{transform:scale(.93)}
+.play svg{width:34px;height:34px;fill:currentColor}
+.vol{display:flex;align-items:center;gap:12px;width:min(280px,84vw);margin-top:28px;color:var(--hint)}
+.vol svg{width:19px;height:19px;fill:currentColor;flex:none}
+.vol input{
+  -webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:4px;
+  background:var(--card);outline:none;
+}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);cursor:pointer}
+.vol input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
+.note{margin-top:22px;font-size:11.5px;color:var(--hint);max-width:30ch;line-height:1.5;opacity:.85}
+a.ext{color:var(--accent);text-decoration:none;font-weight:600}
+.bg{
+  margin-top:26px;padding:11px 20px;border-radius:12px;border:1px solid rgba(255,157,60,.35);
+  background:rgba(255,157,60,.1);color:var(--accent);font-size:13.5px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+.bg:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="art" id="art"><span class="ph" id="ph">IN</span></div>
+<h1 id="name">Loading…</h1>
+<div id="dialWrap"></div>
+<div class="meta" id="meta"></div>
+<div class="status" id="status">READY</div>
+<button class="play" id="play" aria-label="Play">
+  <svg id="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+</button>
+<div class="vol">
+  <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/></svg>
+  <input id="vol" type="range" min="0" max="100" value="85" aria-label="Volume">
+</div>
+<button class="bg" id="bg">🎧 Keep playing in background</button>
+<p class="note" id="note"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script>
+(() => {
+'use strict';
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes(); } catch {} }
+
+const P = new URLSearchParams(location.search);
+const st = {
+  url: P.get('u') || '',
+  name: P.get('n') || 'RadioHub',
+  freq: P.get('f') || '',
+  band: P.get('b') || '',
+  meta: P.get('m') || '',
+  logo: P.get('l') || '',
+};
+const $ = id => document.getElementById(id);
+
+$('name').textContent = st.name;
+$('meta').textContent = st.meta;
+if (st.freq) $('dialWrap').innerHTML =
+  `<span class="dial">${st.freq} ${st.band}</span>`;
+$('ph').textContent = (st.name.replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/)
+  .slice(0,2).map(w=>w[0]).join('') || 'IN').toUpperCase();
+if (st.logo) {
+  const img = new Image();
+  img.onload = () => { $('art').innerHTML = ''; $('art').appendChild(img); };
+  img.src = st.logo;
+}
+
+const audio = new Audio();
+audio.preload = 'none';
+audio.volume = 0.85;
+let hls = null, playing = false;
+
+const setStatus = (t, k='') => { $('status').textContent = t; $('status').className = 'status ' + k; };
+const setIcon = p => $('icon').innerHTML = p
+  ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+
+function start() {
+  if (!st.url) { setStatus('NO STREAM', 'err'); return; }
+  setStatus('CONNECTING', 'buf');
+  $('art').classList.add('spin');
+  if (hls) { hls.destroy(); hls = null; }
+
+  const isHls = /\.m3u8(\?|$)/i.test(st.url);
+  if (isHls && window.Hls && Hls.isSupported()) {
+    hls = new Hls({ enableWorker: true });
+    hls.loadSource(st.url);
+    hls.attachMedia(audio);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => audio.play().catch(fail));
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); });
+  } else {
+    audio.src = st.url;
+    audio.play().catch(fail);
+  }
+}
+function fail() {
+  playing = false; setIcon(false);
+  $('art').classList.remove('spin');
+  const insecure = st.url.startsWith('http://') && location.protocol === 'https:';
+  setStatus(insecure ? 'HTTP BLOCKED' : 'OFFLINE', 'err');
+  $('note').innerHTML = insecure
+    ? 'This station streams over plain HTTP, which Telegram blocks here. '
+      + `<a class="ext" href="${st.url}" target="_blank" rel="noopener">Open it externally</a>.`
+    : `Stream unavailable. <a class="ext" href="${st.url}" target="_blank" rel="noopener">Try externally</a>.`;
+  if (tg) tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('error');
+}
+
+audio.addEventListener('loadedmetadata', () => {
+  // Finite duration = a file, not a broadcast.
+  if (Number.isFinite(audio.duration) && audio.duration < 900) {
+    audio.pause();
+    setStatus('NOT LIVE', 'err');
+    $('note').textContent = 'This entry is a recording, not a live broadcast.';
+  }
+});
+audio.addEventListener('playing', () => {
+  playing = true; setIcon(true); setStatus('LIVE');
+  $('art').classList.remove('spin');
+  if (tg) tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light');
+});
+audio.addEventListener('waiting', () => { setStatus('BUFFERING', 'buf'); $('art').classList.add('spin'); });
+audio.addEventListener('pause', () => {
+  if (!audio.paused) return;
+  playing = false; setIcon(false); setStatus('PAUSED');
+  $('art').classList.remove('spin');
+});
+audio.addEventListener('error', fail);
+
+$('play').onclick = () => {
+  if (playing) { audio.pause(); if (hls) { hls.destroy(); hls = null; } }
+  else start();
+};
+$('vol').oninput = e => { audio.volume = e.target.value / 100; };
+
+// Lock-screen / notification controls keep working while Telegram is backgrounded.
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: st.name,
+    artist: [st.freq ? st.freq + ' ' + st.band : '', st.meta].filter(Boolean).join(' · '),
+    album: 'RadioHub',
+    artwork: st.logo ? [{ src: st.logo, sizes: '512x512' }] : [],
+  });
+  navigator.mediaSession.setActionHandler('play', () => start());
+  navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+}
+
+// A webview is suspended once the phone backgrounds Telegram; a real browser
+// tab is not. Hand playback over rather than pretending it survives.
+$('bg').onclick = () => {
+  const site = 'https://radio-in-chi.vercel.app/?station='
+    + encodeURIComponent(st.name) + '&autoplay=1';
+  audio.pause();
+  if (tg && tg.openLink) tg.openLink(site, { try_instant_view: false });
+  else window.open(site, '_blank');
+};
+$('note').textContent =
+  'Swipe down to minimise and keep listening inside Telegram. To keep audio going '
+  + 'with the screen off, use "Keep playing in background" \u2014 it hands over to your browser.';
+start();   // autoplay: the tap that opened the Mini App counts as the gesture
+})();
+</script>
+</body>
+</html>

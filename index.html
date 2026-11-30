@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RadioHub — Where Every Frequency Holds a Memory</title>
+<meta name="description" content="RadioHub — where every frequency holds a memory. 728 live Indian radio stations free: All India Radio, Radio Mirchi, Red FM, Big FM and local FM, in Hindi, Tamil, Malayalam, Telugu, Kannada, Punjabi, Bengali, Marathi and more.">
+<meta name="theme-color" content="#100E0B">
+<meta property="og:title" content="RadioHub — Where Every Frequency Holds a Memory">
+<meta property="og:description" content="728 Indian radio stations, tuned by language, category and frequency.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9747520665547287"
+        crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📻</text></svg>">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./" aria-label="RadioHub home">
+      <span class="mark" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="wordmark">
+        <b>Radio<em>Hub</em></b>
+        <small id="brandSub" data-i18n="tagline">Where Every Frequency Holds a Memory</small>
+      </span>
+    </a>
+
+    <div class="search" id="searchWrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+      <input id="q" type="search" placeholder="Station, city, genre or frequency…" data-i18n-ph="search_ph" autocomplete="off" spellcheck="false" aria-label="Search stations">
+      <kbd>/</kbd>
+      <button class="clr" id="qClear" aria-label="Clear search">&times;</button>
+    </div>
+
+    <nav class="tools">
+      <div class="langsel" id="langSel">
+        <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox"
+                aria-expanded="false" data-i18n-title="ui_lang" title="Interface language">
+          <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.6 15.6 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4c.8 1.1 1.4 2.5 1.8 4h-3.6c.4-1.5 1-2.9 1.8-4ZM4.3 14a7.9 7.9 0 0 1 0-4h3.3a17 17 0 0 0 0 4Zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16Zm2.9-8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8Zm4 12c-.8-1.1-1.4-2.5-1.8-4h3.6c-.4 1.5-1 2.9-1.8 4Zm2.2-6H9.8a15 15 0 0 1 0-4h4.4a15 15 0 0 1 0 4Zm.4 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6ZM16.4 14a17 17 0 0 0 0-4h3.3a7.9 7.9 0 0 1 0 4Z"/></svg>
+          <span class="langcur" id="langCur">English</span>
+          <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <ul class="langmenu" id="langMenu" role="listbox" aria-label="Interface language" hidden></ul>
+      </div>
+      <a class="tool tg" href="https://t.me/Rad_io_Bot" target="_blank" rel="noopener"
+         aria-label="RadioHub on Telegram" title="RadioHub on Telegram — @Rad_io_Bot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.19-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      </a>
+      <button class="tool" id="plBtn" aria-label="Playlists" data-i18n-title="pl_title" title="Playlists">
+        <svg viewBox="0 0 24 24"><path d="M4 6h11v2H4V6Zm0 4h11v2H4v-2Zm0 4h7v2H4v-2Zm13-4v6.2a3 3 0 1 0 2 2.8V12h3v-2h-5Z"/></svg>
+      </button>
+      <button class="tool" id="favBtn" aria-label="Show favourites" data-i18n-title="tip_fav" title="Favourites">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.8-9.6-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.6 12c-2.1 4.2-9.6 9-9.6 9Z"/></svg>
+      </button>
+      <button class="tool" id="themeBtn" aria-label="Toggle theme" data-i18n-title="tip_theme" title="Light / dark">
+        <svg viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16 2 3h-4l2-3Zm0 20-2-3h4l-2 3ZM2 12l3-2v4l-3-2Zm20 0-3 2v-4l3 2Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <p class="side-h" data-i18n="lang_heading">Language</p>
+    <div class="langs" id="langRail" role="tablist" aria-label="Language"></div>
+  </aside>
+
+  <main class="main">
+    <!-- AD SLOT: replace data-ad-slot with the unit id from your AdSense dashboard -->
+    <aside class="adslot adslot-top" data-size="Leaderboard · responsive (728×90 / 970×90)" aria-label="Advertisement">
+      <span class="adlabel" data-i18n="ad_label">Advertisement</span>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-9747520665547287"
+           data-ad-slot="0000000001"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+    </aside>
+
+    <section class="dialbox" id="dialBox">
+      <div class="dial-head">
+        <div>
+          <h2 data-i18n="dial_title">The dial</h2>
+          <p id="dialSub">Terrestrial FM channels, laid out where they sit on the band</p>
+        </div>
+        <span class="dial-count" id="dialCount"></span>
+      </div>
+      <div class="tuner" id="tuner" role="group" aria-label="FM band tuner"></div>
+    </section>
+
+    <div class="controls">
+      <div class="ctl-row">
+        <span class="ctl-label" data-i18n="category">Category</span>
+        <div class="seg" id="tierBar" role="tablist" aria-label="Station category"></div>
+      </div>
+      <div class="ctl-row">
+        <span class="ctl-label" data-i18n="band">Band</span>
+        <div class="seg" id="bandBar" role="tablist" aria-label="Broadcast band"></div>
+        <span class="hint" id="bandHint"></span>
+      </div>
+      <div class="ctl-row end">
+        <select class="sel" id="genreSel" aria-label="Filter by genre"></select>
+        <select class="sel" id="stateSel" aria-label="Filter by state"></select>
+        <select class="sel" id="sortSel" aria-label="Sort stations">
+          <option value="pop" data-i18n="sort_pop">Most played</option>
+          <option value="az" data-i18n="sort_az">A → Z</option>
+          <option value="za" data-i18n="sort_za">Z → A</option>
+          <option value="quality" data-i18n="sort_quality">Best quality</option>
+          <option value="freq" data-i18n="sort_freq">Up the dial</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="count" id="count"></p>
+    <section id="results" aria-live="polite"></section>
+  </main>
+
+  <aside class="adrail" aria-label="Advertisement">
+    <div class="adslot adslot-rect" data-size="Rectangle · responsive (300×250 / 300×600)">
+      <span class="adlabel" data-i18n="ad_label">Advertisement</span>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-9747520665547287"
+           data-ad-slot="0000000002"
+           data-ad-format="rectangle"
+           data-full-width-responsive="true"></ins>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <div class="foot">
+    <p id="foot1"></p>
+    <p>Telegram — <a href="https://t.me/Rad_io_Bot" target="_blank" rel="noopener">@Rad_io_Bot</a>
+       · <span id="foot2"></span></p>
+  </div>
+</footer>
+
+<div class="player" id="player" aria-label="Now playing">
+  <div class="pbar"><i></i></div>
+  <div class="pinner">
+    <div class="pnow">
+      <span class="art" id="pArt"><span class="ph">IN</span></span>
+      <span class="t">
+        <b id="pName" data-i18n="nothing_playing">Nothing playing</b>
+        <span class="pmeta" id="pMeta"><span class="live" id="pLive">READY</span></span>
+      </span>
+    </div>
+
+    <div class="pctl">
+      <button class="pbtn hide-sm" id="prevBtn" aria-label="Previous station" data-i18n-title="tip_prev" title="Previous (P)">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 6v12z"/></svg>
+      </button>
+      <button class="pbtn pmain" id="playBtn" aria-label="Play or pause" data-i18n-title="tip_play" title="Play / pause (Space)">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="pbtn hide-sm" id="nextBtn" aria-label="Next station" data-i18n-title="tip_next" title="Next (N)">
+        <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+      </button>
+    </div>
+
+    <div class="pright">
+      <span class="recbar" id="recBar"><span class="dot"></span><b id="recTime">0:00</b><span id="recSize"></span></span>
+      <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <button class="pbtn" id="pRec" aria-label="Record this station" title="Record — saves to your device">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>
+      </button>
+      <button class="pbtn" id="pSave" aria-label="Save track to a playlist" title="Save track to a playlist">
+        <svg viewBox="0 0 24 24"><path d="M14 10H3v2h11v-2Zm0-4H3v2h11V6ZM3 16h7v-2H3v2Zm13-6v4.2a3 3 0 1 0 2 2.8V12h3v-2h-5Z"/></svg>
+      </button>
+      <button class="pbtn" id="pFav" aria-label="Favourite" data-i18n-title="tip_fav" title="Favourite (F)">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.8-9.6-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.6 12c-2.1 4.2-9.6 9-9.6 9Z"/></svg>
+      </button>
+      <button class="pbtn hide-sm" id="shareBtn" aria-label="Copy link" data-i18n-title="tip_share" title="Copy link">
+        <svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2 .8l-7-4a3 3 0 0 0 0-1.6l7-4A3 3 0 1 0 15 5l-7 4a3 3 0 1 0 0 6l7 4A3 3 0 1 0 18 16Z"/></svg>
+      </button>
+      <button class="pbtn hide-sm" id="sleepBtn" aria-label="Sleep timer" data-i18n-title="tip_sleep" title="Sleep timer">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+      <div class="pvol">
+        <button class="pbtn" id="muteBtn" aria-label="Mute" data-i18n-title="tip_mute" title="Mute (M)">
+          <svg id="volIcon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/></svg>
+        </button>
+        <input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Playlists: username-only identity, stored in Neon Postgres -->
+<section class="plpanel" id="plPanel" hidden aria-label="Playlists">
+  <header class="plhead">
+    <b id="plTitle">Playlists</b>
+    <span class="pluser" id="plUser"></span>
+    <button class="chatclose" id="plClose" aria-label="Close">&times;</button>
+  </header>
+  <div class="plbody" id="plBody"></div>
+</section>
+
+<button class="chatfab" id="chatFab" aria-label="Tune Assistant" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.6 3 11c0 2.2 1 4.2 2.7 5.6-.1 1.1-.5 2.4-1.5 3.6 1.9-.3 3.4-1.1 4.4-1.9 1.1.4 2.2.6 3.4.6 5.1 0 9-3.6 9-8s-3.9-8-9-8Zm-4 9a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 8 12Zm4 0a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 12 12Zm4 0a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 16 12Z"/></svg>
+  <span class="fablabel" data-i18n="chat_open">Ask for a station</span>
+</button>
+
+<section class="chatpanel" id="chatPanel" hidden aria-label="Tune Assistant">
+  <header class="chathead">
+    <span class="chatdot" aria-hidden="true"></span>
+    <b data-i18n="chat_title">Tune Assistant</b>
+    <button class="chatclose" id="chatClose" aria-label="Close">&times;</button>
+  </header>
+  <div class="chatlog" id="chatLog"></div>
+  <div class="chatchips" id="chatChips"></div>
+  <form class="chatform" id="chatForm">
+    <input id="chatQ" autocomplete="off" data-i18n-ph="chat_ph" placeholder="Tell me a mood…" aria-label="Message">
+    <button type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg>
+    </button>
+  </form>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script>
+  // ?ads=preview reveals the reserved ad space even when AdSense returns
+  // "unfilled" (placeholder slot ids, or pending approval). ?ads=off hides it.
+  (function(){
+    try{
+      var m=/[?&]ads=(preview|off)/.exec(location.search);
+      if(m) localStorage.setItem('ri.ads',m[1]);
+      var v=localStorage.getItem('ri.ads');
+      if(v) document.documentElement.setAttribute('data-ads',v);
+    }catch(e){}
+  })();
+</script>
+<script src="i18n.js"></script>
+<script src="stations.js"></script>
+<script src="app.js"></script>
+<script>
+  // One push per <ins>; AdSense fills them independently.
+  (function () {
+    window.adsbygoogle = window.adsbygoogle || [];
+    document.querySelectorAll('ins.adsbygoogle').forEach(function () {
+      try { adsbygoogle.push({}); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>
